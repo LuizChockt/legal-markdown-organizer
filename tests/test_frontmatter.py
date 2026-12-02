@@ -12,6 +12,8 @@ from legal_organizer.frontmatter import read_frontmatter
         ("---\ntype: 'sentença'\n---\n", {"type": "sentença"}),
         ('---\ntype: "despacho"\n---\n', {"type": "despacho"}),
         ("---\ntype: agravo # comment\n---\n", {"type": "agravo"}),
+        ("---\ntype: agravo\t# comment\n---\n", {"type": "agravo"}),
+        ("---\nprocess: EXAMPLE#001\n---\n", {"process": "EXAMPLE#001"}),
         ("---\ntype: 'agravo' # comment\n---\n", {"type": "agravo"}),
         ("---\nprocess: EXAMPLE-001\ncourt: Fictional: Court\n---\n",
          {"process": "EXAMPLE-001", "court": "Fictional: Court"}),
@@ -28,6 +30,7 @@ def test_simple_metadata(tmp_path: Path, content: str, expected: dict[str, str])
 @pytest.mark.parametrize("content", [
     "", "# Heading\n---\ntype: agravo\n---\n", "\n---\ntype: agravo\n---\n",
     "---\ntype: agravo\n", "---\ntype: agravo\n# No closing delimiter\n",
+    "    ---\ntype: agravo\n---\n",
 ])
 def test_missing_or_incomplete_opening_header(tmp_path: Path, content: str) -> None:
     document = tmp_path / "document.md"
