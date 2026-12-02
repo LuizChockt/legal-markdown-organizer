@@ -18,7 +18,7 @@ def _read_scalar(value: str) -> str | None:
             return None
         return value[1:closing]
 
-    value = value.split(" #", 1)[0].strip()
+    value = re.split(r"[ \t]+#", value, maxsplit=1)[0].strip()
     if not value or value.startswith(("#", "[", "{", "|", ">", "&", "*", "!")):
         return None
     return value
@@ -38,7 +38,7 @@ def read_frontmatter(file_path: Path) -> dict[str, str]:
 def read_frontmatter_stream(document: TextIO) -> dict[str, str]:
     """Parse the same header from an already safely opened text stream."""
     metadata: dict[str, str] = {}
-    if document.readline().strip() != "---":
+    if document.readline().rstrip() != "---":
         return {}
     for line in document:
         if line.rstrip() == "---":
