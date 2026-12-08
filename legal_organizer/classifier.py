@@ -15,24 +15,35 @@ def normalize_text(text: str) -> str:
     return " ".join(unaccented.replace("_", " ").replace("-", " ").split())
 
 
+def _build_type_lookup() -> dict[str, str]:
+    lookup = {}
+    for category in CATEGORY_PRIORITY:
+        for alias in (category, *KEYWORDS[category], *TYPE_ALIASES.get(category, ())):
+            # If two rules normalize to the same alias, the first category wins.
+            lookup.setdefault(normalize_text(alias), category)
+    return lookup
+
+
+_TYPE_LOOKUP = _build_type_lookup()
+_FILENAME_RULES = tuple(
+    (f" {normalize_text(keyword)} ", category)
+    for category in CATEGORY_PRIORITY
+    for keyword in KEYWORDS[category]
+)
+
+
 def classify_type(document_type: str) -> str | None:
     """Resolve a category, exact keyword phrase or explicit metadata alias."""
-    normalized = normalize_text(document_type)
-    for category in CATEGORY_PRIORITY:
-        aliases = (category, *KEYWORDS[category], *TYPE_ALIASES.get(category, ()))
-        if any(normalized == normalize_text(alias) for alias in aliases):
-            return category
-    return None
+    return _TYPE_LOOKUP.get(normalize_text(document_type))
 
 
 def classify_filename(filename: str) -> str:
     """Match complete words and phrases in priority order, excluding the suffix."""
     words = re.findall(r"[a-z0-9]+", normalize_text(Path(filename).stem))
     searchable = f" {' '.join(words)} "
-    for category in CATEGORY_PRIORITY:
-        for keyword in KEYWORDS[category]:
-            if f" {normalize_text(keyword)} " in searchable:
-                return category
+    for phrase, category in _FILENAME_RULES:
+        if phrase in searchable:
+            return category
     return "Outros"
 
 
