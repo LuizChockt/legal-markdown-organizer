@@ -49,14 +49,14 @@ Começa por uma cópia com backup. Confere a prévia antes de executar sem `--dr
 
 ```powershell
 # Windows PowerShell — substitui o caminho pela tua pasta
-python main.py "D:\Notes\Legal" --dry-run
-python main.py "D:\Notes\Legal"
+py -m legal_organizer "D:\Notes\Legal" --dry-run
+py -m legal_organizer "D:\Notes\Legal"
 ```
 
 ```bash
 # Linux / macOS — substitui o caminho pela tua pasta
-python3 main.py ./legal-notes --dry-run
-python3 main.py ./legal-notes
+python3 -m legal_organizer ./legal-notes --dry-run
+python3 -m legal_organizer ./legal-notes
 ```
 
 Os movimentos preservam os bytes e acrescentam sufixos numéricos em colisões. Mover um arquivo pode quebrar links relativos; o organizador não os reescreve.
@@ -64,10 +64,10 @@ Os movimentos preservam os bytes e acrescentam sufixos numéricos em colisões. 
 ## Histórico e desfazer
 
 ```powershell
-# No repositório; os caminhos e documentos de exemplo são fictícios
-python main.py "D:\Notes\Legal" --history
-python main.py "D:\Notes\Legal" --undo-last --dry-run
-python main.py "D:\Notes\Legal" --undo-last
+# Windows PowerShell — usa a mesma pasta que organizaste
+py -m legal_organizer "D:\Notes\Legal" --history
+py -m legal_organizer "D:\Notes\Legal" --undo-last --dry-run
+py -m legal_organizer "D:\Notes\Legal" --undo-last
 ```
 
 Cada tentativa real recebe um identificador único e um manifesto JSON local em

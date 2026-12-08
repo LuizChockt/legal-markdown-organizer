@@ -49,14 +49,14 @@ Use a backed-up copy first. Inspect the preview before running without `--dry-ru
 
 ```powershell
 # Windows PowerShell — replace this example path with your folder
-python main.py "D:\Notes\Legal" --dry-run
-python main.py "D:\Notes\Legal"
+py -m legal_organizer "D:\Notes\Legal" --dry-run
+py -m legal_organizer "D:\Notes\Legal"
 ```
 
 ```bash
 # Linux / macOS — replace this example path with your folder
-python3 main.py ./legal-notes --dry-run
-python3 main.py ./legal-notes
+python3 -m legal_organizer ./legal-notes --dry-run
+python3 -m legal_organizer ./legal-notes
 ```
 
 Moves preserve document bytes and add numbered suffixes when destinations already exist. Moving a file can break relative links; the organizer does not rewrite them.
@@ -64,10 +64,10 @@ Moves preserve document bytes and add numbered suffixes when destinations alread
 ## History and undo
 
 ```powershell
-# From a checkout; all paths and documents in examples are fictional
-python main.py "D:\Notes\Legal" --history
-python main.py "D:\Notes\Legal" --undo-last --dry-run
-python main.py "D:\Notes\Legal" --undo-last
+# Windows PowerShell — use the same folder you organized
+py -m legal_organizer "D:\Notes\Legal" --history
+py -m legal_organizer "D:\Notes\Legal" --undo-last --dry-run
+py -m legal_organizer "D:\Notes\Legal" --undo-last
 ```
 
 Each real attempt receives a unique execution ID and a local JSON manifest in
