@@ -12,11 +12,14 @@ from .organizer import OrganizationResult, organize_directory, undo_last
 from .rules import CATEGORY_PRIORITY
 
 
-def _print_result(result: OrganizationResult, directory: Path, dry_run: bool) -> None:
+def _print_result(
+    result: OrganizationResult, directory: Path, dry_run: bool, *, summary_only: bool = False,
+) -> None:
     if dry_run:
         print("[DRY RUN]\n")
-    for source, destination in result.moves:
-        print(f"{source.name}\n-> {destination.relative_to(directory).as_posix()}\n")
+    if not summary_only:
+        for source, destination in result.moves:
+            print(f"{source.name}\n-> {destination.relative_to(directory).as_posix()}\n")
 
     if not dry_run:
         status = "Organization completed with errors." if result.errors else "Organization completed."
@@ -31,6 +34,9 @@ def _print_result(result: OrganizationResult, directory: Path, dry_run: bool) ->
         print(f"\n{count} {noun} would be organized.\nNo files were modified.")
     else:
         print(f"\n{count} {noun} processed.")
+    if summary_only:
+        print(f"Skipped: {result.skipped}\nErrors: {len(result.errors)}")
+        return
     if result.errors:
         print(f"{len(result.errors)} file(s) could not be organized.")
     print(f"{result.skipped} unrelated entry/entries skipped.")
@@ -69,6 +75,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true", help="Preview without creating or moving anything.")
     parser.add_argument("--include-txt", action="store_true", help="Also organize .txt files by filename.")
     actions = parser.add_mutually_exclusive_group()
+    actions.add_argument(
+        "--summary-only", action="store_true",
+        help="Preview category totals without filenames or paths. Never move files.",
+    )
     actions.add_argument("--history", action="store_true", help="List local executions without modifying files.")
     actions.add_argument("--undo-last", action="store_true", help="Undo the latest pending execution; never overwrite originals.")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -80,7 +90,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         directory = args.path.expanduser().absolute()
     except (OSError, RuntimeError) as error:
-        parser.error(str(error))
+        parser.error("Could not resolve the directory." if args.summary_only else str(error))
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
 
     try:
@@ -93,15 +103,20 @@ def main(argv: Sequence[str] | None = None) -> int:
                 restored = sum(entry.undo is not None and entry.undo.state == "moved" for entry in run.entries)
                 print(f"{run.started_at}  {run.id}  {run.status}  moved={moved} restored={restored}")
             return 0
+        if args.summary_only:
+            result = organize_directory(directory, dry_run=True, include_txt=args.include_txt)
+            _print_result(result, directory, dry_run=True, summary_only=True)
+            return 1 if result.errors else 0
         if args.undo_last:
             result = undo_last(directory, dry_run=args.dry_run)
         else:
             result = organize_directory(directory, dry_run=args.dry_run, include_txt=args.include_txt)
     except HistoryError as error:
-        print(f"ERROR: {error}", file=sys.stderr)
+        message = "Check the local history before previewing." if args.summary_only else str(error)
+        print(f"ERROR: {message}", file=sys.stderr)
         return 1
     except OSError as error:
-        parser.error(str(error))
+        parser.error("Check the directory and its permissions." if args.summary_only else str(error))
     except KeyboardInterrupt:
         print("Interrupted. Inspect --history and preview --undo-last --dry-run before retrying.", file=sys.stderr)
         return 130

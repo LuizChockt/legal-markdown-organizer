@@ -67,6 +67,52 @@ def test_success_summary(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> 
     assert "1 file processed." in output
 
 
+def test_summary_previews_categories_without_names_or_writes(tmp_path, capsys):
+    documents = {
+        "agravo_privado.md": "---\ntype: despacho\n---\n",
+        "sentenca_privada.md": "# Example",
+        "contrato_privado.txt": "Example",
+    }
+    for name, content in documents.items():
+        (tmp_path / name).write_text(content, encoding="utf-8")
+
+    for options, count in [([], 2), (["--dry-run", "--include-txt"], 3)]:
+        assert main([str(tmp_path), "--summary-only", *options]) == 0
+        out, err = capsys.readouterr()
+        assert not err
+        assert "Despachos: 1" in out and "Sentencas: 1" in out
+        assert ("Contratos: 1" in out) == (count == 3)
+        assert f"{count} files would be organized." in out
+        assert "No files were modified." in out
+        assert "privad" not in out and str(tmp_path) not in out
+        assert {p.name: p.read_text(encoding="utf-8") for p in tmp_path.iterdir()} == documents
+
+
+def test_summary_counts_errors_without_logging_document_names(tmp_path, capsys, caplog):
+    (tmp_path / "sentenca_privada.md").write_bytes(b"example")
+    (tmp_path / "Sentencas").write_bytes(b"occupied")
+    assert main([str(tmp_path), "--summary-only"]) == 1
+    out, err = capsys.readouterr()
+    assert "Errors: 1" in out
+    assert "privada" not in out + err + caplog.text
+    assert str(tmp_path) not in out + err + caplog.text
+    assert not (tmp_path / ".legal-organizer").exists()
+
+
+def test_summary_hides_directory_on_access_error(tmp_path, capsys):
+    with pytest.raises(SystemExit) as error:
+        main([str(tmp_path / "private-folder"), "--summary-only"])
+    assert error.value.code == 2
+    assert "private-folder" not in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("action", ["--history", "--undo-last"])
+def test_summary_rejects_history_actions(tmp_path, action):
+    with pytest.raises(SystemExit) as error:
+        main([str(tmp_path), action, "--summary-only"])
+    assert error.value.code == 2
+
+
 def test_empty_directory_summary(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main([str(tmp_path)]) == 0
     assert "0 files processed." in capsys.readouterr().out

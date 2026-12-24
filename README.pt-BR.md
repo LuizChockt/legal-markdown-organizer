@@ -32,6 +32,11 @@ recurso_especial.md -> Recursos/recurso_especial.md
 
 [Saída completa registrada](./docs/demo.txt).
 
+Para mostrar quantos documentos iriam para cada pasta sem revelar os nomes, usa
+`python main.py examples --summary-only`. A prévia também conta erros e itens
+ignorados. Ela não move arquivos nem cria histórico. A opção está no código atual
+do repositório e ainda não faz parte do pacote v0.2.0.
+
 Para instalar ou atualizar a versão publicada no Windows, sem precisar de Git ou ativação de scripts:
 
 ```powershell
@@ -40,8 +45,8 @@ py -m legal_organizer --version
 ```
 
 Usa `python`/`python3` em vez de `py` quando for adequado. Após a instalação,
-`legal-organizer PASTA` e `python -m legal_organizer PASTA` oferecem a mesma CLI
-de `python main.py PASTA` no repositório. A distribuição está no GitHub, não no PyPI.
+`legal-organizer PASTA` e `python -m legal_organizer PASTA` executam a versão
+instalada. O pacote está disponível no GitHub.
 
 ## Organizar teu acervo
 

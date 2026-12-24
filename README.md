@@ -32,6 +32,11 @@ recurso_especial.md -> Recursos/recurso_especial.md
 
 [See the complete recorded output](./docs/demo.txt).
 
+To share a preview without document names, run `python main.py examples --summary-only`.
+It shows the count for each category, skipped entries and errors. It never moves files
+or creates history. Use the current source checkout for this option. The v0.2.0
+package predates it.
+
 To install or update the released package on Windows, without Git or script activation:
 
 ```powershell
@@ -40,8 +45,8 @@ py -m legal_organizer --version
 ```
 
 Use `python`/`python3` instead of `py` where appropriate. After installation,
-`legal-organizer PATH` and `python -m legal_organizer PATH` expose the same CLI
-as `python main.py PATH` from a checkout. This release is on GitHub, not PyPI.
+`legal-organizer PATH` and `python -m legal_organizer PATH` run the installed
+version. The release is available on GitHub.
 
 ## Organize your own collection
 

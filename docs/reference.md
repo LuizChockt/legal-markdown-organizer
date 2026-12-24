@@ -246,7 +246,19 @@ Include plain text documents explicitly:
 python main.py "/path/to/legal-notes" --include-txt
 ```
 
-After installation, the same CLI is available as `legal-organizer`:
+To preview totals without listing documents, use the current source checkout:
+
+```bash
+python main.py examples --summary-only
+```
+
+This always implies `--dry-run`, even with `--include-txt`. The preview lists
+category totals and counts skipped entries and errors. It omits paths, filenames
+and individual error messages. Use the regular `--dry-run` locally to investigate
+errors. The two history actions cannot be combined with `--summary-only`.
+Share just the output if the command includes a private directory.
+
+After installation, the CLI is available as `legal-organizer`:
 
 ```powershell
 .\.venv\Scripts\legal-organizer.exe "D:\Direito\Base Jurídica" --dry-run

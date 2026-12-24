@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Preview category counts with `--summary-only` without listing document names or moving files.
+
 ## [0.2.0] — 2026-11-13
 
 ### Added
