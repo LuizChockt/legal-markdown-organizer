@@ -52,13 +52,22 @@ def test_existing_original_is_never_overwritten(tmp_path: Path, dry_run: bool) -
     assert not undo_last(tmp_path).errors
 
 
-@pytest.mark.parametrize("change", ["contents", "mtime", "replace", "missing"])
+@pytest.mark.parametrize("change", ["contents", "same_size_and_mtime", "mtime", "replace", "missing"])
 @pytest.mark.parametrize("dry_run", [False, True])
 def test_changed_replaced_or_missing_document_is_not_restored(tmp_path: Path, change: str, dry_run: bool) -> None:
     source = write_document(tmp_path)
     destination = organize_directory(tmp_path).moves[0][1]
     if change == "contents":
         destination.write_bytes(b"Edited after organization")
+    elif change == "same_size_and_mtime":
+        old = destination.stat()
+        original = destination.read_bytes()
+        with destination.open("r+b") as stream:
+            stream.write(b"!")
+        os.utime(destination, ns=(old.st_atime_ns, old.st_mtime_ns))
+        assert destination.read_bytes() != original
+        assert destination.stat().st_size == old.st_size
+        assert destination.stat().st_mtime_ns == old.st_mtime_ns
     elif change == "mtime":
         old = destination.stat()
         os.utime(destination, ns=(old.st_atime_ns, old.st_mtime_ns + 1_000_000_000))
