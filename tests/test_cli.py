@@ -88,6 +88,28 @@ def test_summary_previews_categories_without_names_or_writes(tmp_path, capsys):
         assert {p.name: p.read_text(encoding="utf-8") for p in tmp_path.iterdir()} == documents
 
 
+def test_summary_preserves_existing_history_and_undo_target(tmp_path: Path, capsys) -> None:
+    original = tmp_path / "agravo.md"
+    original.write_bytes(b"# First document\r\n")
+    assert main([str(tmp_path)]) == 0
+    assert not original.exists()
+    history = tmp_path / ".legal-organizer"
+    before = {p.name: p.read_bytes() for p in history.glob("*.json")}
+    assert before
+    capsys.readouterr()
+
+    pending = tmp_path / "sentenca.md"
+    pending.write_bytes(b"# Second document\n")
+    assert main([str(tmp_path), "--summary-only"]) == 0
+    assert "Sentencas: 1" in capsys.readouterr().out
+    assert {p.name: p.read_bytes() for p in history.glob("*.json")} == before
+    assert pending.read_bytes() == b"# Second document\n"
+
+    assert main([str(tmp_path), "--undo-last"]) == 0
+    assert original.read_bytes() == b"# First document\r\n"
+    assert pending.read_bytes() == b"# Second document\n"
+
+
 def test_summary_counts_errors_without_logging_document_names(tmp_path, capsys, caplog):
     (tmp_path / "sentenca_privada.md").write_bytes(b"example")
     (tmp_path / "Sentencas").write_bytes(b"occupied")
