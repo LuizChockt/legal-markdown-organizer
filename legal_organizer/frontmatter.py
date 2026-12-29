@@ -13,8 +13,8 @@ def _read_scalar(value: str) -> str | None:
         closing = value.find(quote, 1)
         if closing < 0:
             return None
-        remainder = value[closing + 1:].strip()
-        if remainder and not remainder.startswith("#"):
+        remainder = value[closing + 1:]
+        if remainder and not re.match(r"[ \t]+#", remainder):
             return None
         return value[1:closing]
 

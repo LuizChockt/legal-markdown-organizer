@@ -36,6 +36,20 @@ def test_moves_files_and_creates_needed_categories(tmp_path: Path) -> None:
         assert not (tmp_path / filename).exists()
 
 
+def test_attached_hash_after_quoted_type_falls_back_to_filename(tmp_path: Path) -> None:
+    content = b'---\r\ntype: "sentenca"#draft\r\n---\r\n# Fictional document\r\n'
+    source = _write(tmp_path / "agravo.md", content)
+    expected = tmp_path / "Agravos" / source.name
+
+    preview = organize_directory(tmp_path, dry_run=True)
+    assert preview.moves == [(source, expected)]
+    assert source.read_bytes() == content
+
+    result = organize_directory(tmp_path)
+    assert result.moves == preview.moves
+    assert expected.read_bytes() == content
+
+
 def test_filename_is_preserved(tmp_path: Path) -> None:
     source = _write(tmp_path / "Agravo-de-Instrumento.MD")
     result = organize_directory(tmp_path)

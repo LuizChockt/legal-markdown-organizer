@@ -170,7 +170,9 @@ This is a **small subset of YAML**, implemented without a YAML dependency:
 - Only top-level `key: value` scalar pairs are extracted. Keys are case-sensitive;
   use the lowercase key `type`.
 - Plain values and simple single/double-quoted strings are supported.
-- A comment after a value starts with a space or tab followed by `#`.
+- A comment after a plain or quoted value starts with a space or tab followed by `#`.
+  For example, `type: "sentenca" # draft` selects `Sentencas`. Without the space,
+  `type: "sentenca"#draft` is ignored and the filename determines the category.
 - Lists, nested mappings, multiline blocks, flow collections, anchors, aliases,
   YAML tags and quote escape sequences are not supported.
 - Only `type` influences classification. `process` and `court` are plain metadata;

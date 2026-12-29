@@ -15,6 +15,8 @@ from legal_organizer.frontmatter import read_frontmatter
         ("---\ntype: agravo\t# comment\n---\n", {"type": "agravo"}),
         ("---\nprocess: EXAMPLE#001\n---\n", {"process": "EXAMPLE#001"}),
         ("---\ntype: 'agravo' # comment\n---\n", {"type": "agravo"}),
+        ('---\ntype: "agravo"\t# comment\n---\n', {"type": "agravo"}),
+        ('---\nprocess: "EXAMPLE#001" # comment\n---\n', {"process": "EXAMPLE#001"}),
         ("---\nprocess: EXAMPLE-001\ncourt: Fictional: Court\n---\n",
          {"process": "EXAMPLE-001", "court": "Fictional: Court"}),
         ("---\n# comment\ninvalid line\ntype: agravo\n---\n", {"type": "agravo"}),
@@ -46,6 +48,9 @@ def test_missing_or_incomplete_opening_header(tmp_path: Path, content: str) -> N
     "description: |\n  type: sentenca",
     "description: >\n  type: sentenca",
     "type: 'unclosed",
+    "type: 'sentenca'#draft",
+    'type: "sentenca"#draft',
+    'type: "sentenca"\u00a0#draft',
 ])
 def test_unsupported_yaml_is_ignored(tmp_path: Path, unsupported: str) -> None:
     document = tmp_path / "document.md"
